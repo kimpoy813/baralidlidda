@@ -66,6 +66,8 @@ CREATE TABLE IF NOT EXISTS audit_logs (
 CREATE TABLE IF NOT EXISTS oversight_permissions (
  barangay_id bigint PRIMARY KEY REFERENCES barangays(id), allow_status_details boolean NOT NULL DEFAULT false
 );
+ALTER TABLE complaints ADD COLUMN IF NOT EXISTS request_key text;
+CREATE UNIQUE INDEX IF NOT EXISTS complaints_submission_key ON complaints(recorded_by,request_key);
 CREATE INDEX IF NOT EXISTS complaints_barangay_date ON complaints(barangay_id,filed_at DESC);
 CREATE INDEX IF NOT EXISTS complaints_resident ON complaints(resident_id,filed_at DESC);
 CREATE INDEX IF NOT EXISTS events_complaint ON complaint_events(complaint_id,created_at);

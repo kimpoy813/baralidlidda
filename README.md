@@ -58,3 +58,11 @@ Before production: conduct an independent security and privacy review, validate 
 - `db/schema.sql`: initial relational database schema.
 - `scripts/setup.mjs`: database initialization and administrator bootstrap.
 - `tests/policy.test.mjs`: starter unit tests.
+
+## Optional demonstration records
+
+On a dedicated empty demonstration database, initialize the DILG account first and set DEMO_SEED=YES and DEMO_PASSWORD (a unique password of at least 12 characters) in the environment. Run `node --env-file=.env scripts/demo.mjs`. This adds five clearly fictional barangays and 300 fictional complaints; no real municipality records are included. The script refuses to run if any barangay already exists or NODE_ENV is production.
+
+## Integration checks
+
+With a dedicated disposable test database and running application, load the same DATABASE_URL, APP_ORIGIN, BOOTSTRAP_EMAIL and BOOTSTRAP_PASSWORD into the process and run `npm run test:integration`. The test creates fictional accounts and records, so never run it against production. CI is intended to execute this suite with an ephemeral PostgreSQL service.
