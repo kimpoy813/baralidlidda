@@ -1,0 +1,46 @@
+name: Build and integration checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: baraaction_test
+          POSTGRES_PASSWORD: test-only-password
+          POSTGRES_DB: baraaction_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://baraaction_test:test-only-password@localhost:5432/baraaction_test
+      APP_ORIGIN: http://localhost:3000
+      BOOTSTRAP_EMAIL: ci-super@example.invalid
+      BOOTSTRAP_PASSWORD: ci-only-long-password
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - run: npm run db:setup
+      - run: npm run build
+      - name: Start and verify application
+        run: |
+          npm start > /tmp/baraaction-server.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl --fail --silent http://localhost:3000/ > /dev/null; then break; fi
+            sleep 1
+          done
+          npm run test:integration || { cat /tmp/baraaction-server.log; exit 1; }
